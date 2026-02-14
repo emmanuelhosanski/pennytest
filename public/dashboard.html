@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PennyExport — Sociétés</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- Header -->
+    <header>
+      <div class="header-left">
+        <div class="header-logo">
+          <div class="logo-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </div>
+          PennyExport
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="btn btn-ghost btn-sm" id="logout-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Déconnexion
+        </button>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main>
+      <div class="page-header">
+        <div>
+          <h1>Vos sociétés</h1>
+          <p>Sélectionnez les sociétés pour lesquelles exporter les FEC</p>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="search-input" placeholder="Rechercher une société…" />
+        </div>
+        <span class="selection-info" id="selection-info" style="display:none">
+          <span class="selection-count" id="selection-count">0</span> sélectionnée(s)
+        </span>
+      </div>
+
+      <!-- Select all bar -->
+      <div class="select-all-bar" id="select-all-bar" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <span id="select-all-text">Sélectionner toutes les <strong id="total-count">0</strong> sociétés</span>
+        <button id="select-all-btn">Tout sélectionner</button>
+        <button id="deselect-all-btn" style="display:none; color: var(--text-muted)">Tout désélectionner</button>
+      </div>
+
+      <!-- Companies grid -->
+      <div class="companies-grid" id="companies-grid">
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <span>Chargement des sociétés…</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Export bar (appears when selection > 0) -->
+    <div class="export-bar" id="export-bar">
+      <div class="export-bar-info">
+        <span class="export-bar-badge" id="export-bar-count">0</span>
+        <span>société(s) sélectionnée(s)</span>
+      </div>
+      <div class="export-bar-actions">
+        <button class="btn btn-ghost btn-sm" id="clear-btn">Effacer</button>
+        <button class="btn btn-primary btn-sm" id="export-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Exporter les FEC
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Date Modal -->
+  <div class="modal-backdrop" id="date-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2>Période d'export</h2>
+          <p id="date-modal-subtitle">Choisissez la période pour les FEC</p>
+        </div>
+        <button class="modal-close" id="date-modal-close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="date-presets">
+          <button class="preset-btn active" data-preset="current-year">Année en cours</button>
+          <button class="preset-btn" data-preset="last-year">Année précédente</button>
+          <button class="preset-btn" data-preset="last-quarter">Dernier trimestre</button>
+          <button class="preset-btn" data-preset="current-quarter">Trimestre en cours</button>
+        </div>
+        <div class="date-fields">
+          <div class="field-group">
+            <label>Date de début</label>
+            <input type="date" id="start-date" />
+          </div>
+          <div class="field-group">
+            <label>Date de fin</label>
+            <input type="date" id="end-date" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="date-modal-cancel">Annuler</button>
+        <button class="btn btn-primary" id="launch-export-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Lancer l'export
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Progress Modal -->
+  <div class="modal-backdrop" id="progress-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2>Export en cours</h2>
+          <p id="progress-subtitle">Génération des fichiers FEC…</p>
+        </div>
+        <button class="modal-close" id="progress-modal-close" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="export-list" id="export-list"></div>
+        <div class="export-summary" id="export-summary" style="display:none">
+          <span>Terminé : <strong id="summary-done">0</strong> / <strong id="summary-total">0</strong></span>
+          <span id="summary-errors" style="color: var(--danger); display:none"></span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="progress-done-btn" style="display:none">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
